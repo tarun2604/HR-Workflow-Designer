@@ -1,0 +1,405 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Dark theme (default) */
+:root.dark {
+  --bg-primary: #0b1120;
+  --bg-secondary: #020617;
+  --bg-tertiary: #1e293b;
+  --bg-panel: rgba(15, 23, 42, 0.95);
+  --bg-panel-light: rgba(15, 23, 42, 0.85);
+  --bg-panel-lighter: rgba(15, 23, 42, 0.9);
+  --bg-input: #020617;
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-tertiary: #0f172a;
+  --border-color: rgba(148, 163, 184, 0.2);
+  --border-color-medium: rgba(148, 163, 184, 0.4);
+  --border-color-strong: rgba(148, 163, 184, 0.5);
+  --border-color-dashed: rgba(148, 163, 184, 0.3);
+  --shadow-color: rgba(15, 23, 42, 0.8);
+  --error-color: #fca5a5;
+}
+
+/* Light theme */
+:root.light {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f5f9;
+  --bg-panel: rgba(255, 255, 255, 0.95);
+  --bg-panel-light: rgba(255, 255, 255, 0.85);
+  --bg-panel-lighter: rgba(248, 250, 252, 0.9);
+  --bg-input: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #e5e7eb;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-color-medium: rgba(15, 23, 42, 0.2);
+  --border-color-strong: rgba(15, 23, 42, 0.3);
+  --border-color-dashed: rgba(15, 23, 42, 0.15);
+  --shadow-color: rgba(15, 23, 42, 0.1);
+  --error-color: #dc2626;
+}
+
+:root {
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  height: 100vh;
+  width: 100vw;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr 320px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "header header header"
+    "sidebar canvas sidepanel";
+  height: 100vh;
+  background: radial-gradient(circle at top left, var(--bg-tertiary), var(--bg-secondary));
+  color: var(--text-primary);
+}
+
+.app-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(10px);
+  background: linear-gradient(to right, var(--bg-panel), var(--bg-panel-light));
+}
+
+.app-header h1 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.app-header span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.app-header button {
+  border-radius: 999px;
+  border: 1px solid var(--border-color-medium);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  background: var(--bg-panel-lighter);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.app-header button:hover {
+  opacity: 0.8;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  border-right: 1px solid var(--border-color);
+  padding: 0.75rem;
+  background: linear-gradient(to bottom, var(--bg-panel), var(--bg-panel-lighter));
+}
+
+.sidebar h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-section {
+  margin-bottom: 1rem;
+}
+
+.node-pill {
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--border-color-medium);
+  background: var(--bg-panel-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: grab;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.node-pill:hover {
+  opacity: 0.8;
+  transform: translateY(-1px);
+}
+
+.node-pill span {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+}
+
+.node-pill small {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.canvas-wrapper {
+  grid-area: canvas;
+  padding: 0.75rem;
+}
+
+.canvas-inner {
+  height: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color-medium);
+  background-color: var(--bg-secondary);
+}
+
+.sidepanel {
+  grid-area: sidepanel;
+  border-left: 1px solid var(--border-color);
+  padding: 0.75rem;
+  background: linear-gradient(to bottom, var(--bg-panel), var(--bg-panel-lighter));
+}
+
+/* Node cards */
+
+.flow-node-card {
+  border-radius: 0.9rem;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.75rem;
+  min-width: 170px;
+  background: radial-gradient(circle at top left, var(--bg-tertiary), var(--bg-secondary));
+  border: 1px solid var(--border-color-strong);
+  box-shadow: 0 16px 40px var(--shadow-color);
+  color: var(--text-primary);
+}
+
+.flow-node-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.flow-node-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.flow-node-type {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.flow-node-body {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.badge {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  border: 1px solid var(--border-color-medium);
+}
+
+.form-panel {
+  background: var(--bg-panel);
+  border-radius: 0.9rem;
+  border: 1px solid var(--border-color-medium);
+  padding: 0.75rem;
+  height: 52%;
+  margin-bottom: 0.5rem;
+  overflow-y: auto;
+}
+
+.form-panel h2 {
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+  color: var(--text-primary);
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.4rem;
+}
+
+.form-row label {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+
+.form-row input,
+.form-row textarea,
+.form-row select {
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color-medium);
+  background: var(--bg-input);
+  padding: 0.28rem 0.4rem;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+}
+
+.form-row textarea {
+  min-height: 52px;
+  resize: vertical;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.toggle-row input {
+  width: auto;
+}
+
+.small-button {
+  border-radius: 999px;
+  border: 1px solid var(--border-color-medium);
+  padding: 0.25rem 0.55rem;
+  font-size: 0.7rem;
+  background: var(--bg-panel-lighter);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.small-button:hover {
+  opacity: 0.8;
+}
+
+.sim-panel {
+  background: var(--bg-panel);
+  border-radius: 0.9rem;
+  border: 1px solid var(--border-color-medium);
+  padding: 0.75rem;
+  height: 46%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.sim-log {
+  margin-top: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  flex: 1;
+  overflow: auto;
+}
+
+.sim-log-entry {
+  padding: 0.2rem 0;
+  border-bottom: 1px dashed var(--border-color-dashed);
+}
+
+.sim-log-entry span {
+  font-size: 0.68rem;
+}
+
+.sim-log-entry strong {
+  color: var(--text-primary);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-color-medium);
+  font-size: 0.65rem;
+  padding: 0.1rem 0.45rem;
+  margin-right: 0.25rem;
+  margin-bottom: 0.2rem;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color-medium);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  background: var(--bg-panel-lighter);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: 0.5rem;
+}
+
+.theme-toggle:hover {
+  opacity: 0.8;
+}
+
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ReactFlow theme overrides */
+.react-flow__controls {
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--border-color-medium) !important;
+}
+
+.react-flow__controls-button {
+  background: var(--bg-panel-lighter) !important;
+  border-bottom: 1px solid var(--border-color-medium) !important;
+  color: var(--text-primary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-panel-light) !important;
+}
+
+.react-flow__minimap {
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--border-color-medium) !important;
+}
+
+.react-flow__minimap-mask {
+  fill: var(--bg-panel) !important;
+}
+
+.react-flow__background {
+  --bg-pattern-color: var(--border-color);
+}
+
+:root.dark .react-flow__background {
+  --bg-pattern-color: rgba(148, 163, 184, 0.1);
+}
+
+:root.light .react-flow__background {
+  --bg-pattern-color: rgba(15, 23, 42, 0.05);
+}
